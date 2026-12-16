@@ -44,8 +44,8 @@ jobs:
           repo init -u https://github.com/LineageOS/android.git -b lineage-18.1 --depth=1 --no-repo-verify
           cp "$GITHUB_WORKSPACE/o7prolte-lineage-18.1.xml" .repo/local_manifests/o7prolte.xml
           mkdir -p device/samsung
-          cp -a "$GITHUB_WORKSPACE/o7prolte/device/samsung/o7-common" device/samsung/
-          cp -a "$GITHUB_WORKSPACE/o7prolte/device/samsung/o7prolte" device/samsung/
+          cp -a "$GITHUB_WORKSPACE/on7prolte/device/samsung/o7-common" device/samsung/
+          cp -a "$GITHUB_WORKSPACE/on7prolte/device/samsung/o7prolte" device/samsung/
 
       - name: Sync source
         run: |

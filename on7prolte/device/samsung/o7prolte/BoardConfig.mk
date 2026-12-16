@@ -4,7 +4,7 @@ include device/samsung/o7-common/BoardConfigCommon.mk
 LOCAL_PATH := device/samsung/o7prolte
 
 # Asserts
-TARGET_OTA_ASSERT_DEVICE := o7prolte
+TARGET_OTA_ASSERT_DEVICE := o7prolte,on7elte
 
 # Kernel
 TARGET_KERNEL_VARIANT_CONFIG := msm8916_sec_o7lte_swaopen_defconfig

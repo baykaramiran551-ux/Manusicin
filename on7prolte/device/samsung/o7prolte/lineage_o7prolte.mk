@@ -7,7 +7,7 @@ $(call inherit-product, device/samsung/o7prolte/device.mk)
 PRODUCT_DEVICE := o7prolte
 PRODUCT_NAME := lineage_o7prolte
 PRODUCT_BRAND := samsung
-PRODUCT_MODEL := SM-G600FY
+PRODUCT_MODEL := SM-G600F
 PRODUCT_MANUFACTURER := samsung
 PRODUCT_CHARACTERISTICS := phone
 
