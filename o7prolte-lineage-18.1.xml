@@ -2,6 +2,7 @@
 <manifest>
     <!-- Samsung Galaxy On7 / On7 Pro: SM-G600F / SM-G600FY (o7prolte) -->
     <remote name="galaxy-msm8916" fetch="https://github.com/Galaxy-MSM8916" revision="lineage-18.1" />
+    <project name="android_device_samsung_qcom-common" path="device/samsung/qcom-common" remote="github" revision="lineage-18.1" />
     <project name="android_device_samsung_msm8916-common" path="device/samsung/msm8916-common" remote="galaxy-msm8916" revision="lineage-18.1" />
     <project name="android_device_samsung_o7-common" path="device/samsung/o7-common" remote="galaxy-msm8916" revision="lineage-18.1" />
     <project name="android_device_samsung_o7prolte" path="device/samsung/o7prolte" remote="galaxy-msm8916" revision="lineage-18.1" />
