@@ -1,2 +1,0 @@
-add_lunch_combo lineage_o7prolte-userdebug
-add_lunch_combo lineage_o7prolte-eng
