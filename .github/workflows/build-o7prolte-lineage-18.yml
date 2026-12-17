@@ -52,6 +52,13 @@ jobs:
           cd "$GITHUB_WORKSPACE/lineage"
           repo sync -c --no-clone-bundle --no-tags --optimized-fetch --force-sync -j2
 
+      - name: Apply SM-G600F device patches
+        run: |
+          cd "$GITHUB_WORKSPACE/lineage"
+          rm -rf device/samsung/o7-common device/samsung/o7prolte
+          cp -a "$GITHUB_WORKSPACE/on7prolte/device/samsung/o7-common" device/samsung/
+          cp -a "$GITHUB_WORKSPACE/on7prolte/device/samsung/o7prolte" device/samsung/
+
       - name: Configure build
         run: |
           cd "$GITHUB_WORKSPACE/lineage"
