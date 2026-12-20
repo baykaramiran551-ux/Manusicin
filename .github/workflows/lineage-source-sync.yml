@@ -13,8 +13,8 @@ permissions:
 
 jobs:
   sync-source:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    runs-on: ubuntu-24.04-16core
+    timeout-minutes: 360
 
     steps:
       - name: Show runner storage
@@ -37,7 +37,7 @@ jobs:
         working-directory: lineage-24.0
         run: |
           git config --global http.version HTTP/1.1
-          repo sync -c --no-tags --optimized-fetch --prune --retry-fetches=3 -j2
+          repo sync -c --no-tags --optimized-fetch --prune --retry-fetches=5 -j8
 
       - name: Write source sync report
         if: always()
