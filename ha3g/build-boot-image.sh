@@ -24,7 +24,7 @@ chmod 0750 "$RAMDISK_DIR/init"
 
 # Use the legacy format required by the Note 3-era boot header; modern mkbootimg
 # imports GKI-only modules that are not present in this standalone packaging job.
-curl -fsSL 'https://android.googlesource.com/platform/system/tools/mkbootimg/+/android-9.0.0_r61/mkbootimg.py?format=TEXT' | base64 -d > "$MKBOOTIMG"
+curl -fsSL 'https://android.googlesource.com/platform/system/tools/mkbootimg/+/9c46d9eee9a1b469ccf46db917ac78fc9f0fdaf1/mkbootimg.py?format=TEXT' | base64 -d > "$MKBOOTIMG"
 chmod +x "$MKBOOTIMG"
 python3 "$MKBOOTIMG" \
   --kernel "$KERNEL" \
