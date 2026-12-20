@@ -27,7 +27,7 @@
 
     <!-- The default tiles to display in QuickSettings -->
     <string name="quick_settings_tiles_default" translatable="false">
-        cell,wifi,bt,location,airplane,hotspot,usb_tether,dnd,flashlight,rotation,battery,vpn
+        cell,bt,location,airplane,dnd,flashlight,rotation,battery,vpn
     </string>
 
 </resources>

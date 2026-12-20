@@ -25,7 +25,6 @@
          does not require auto-restore. -->
     <!-- the 6th element indicates boot-time dependency-met value. -->
     <string-array translatable="false" name="networkAttributes">
-        <item>wifi,1,1,1,-1,true</item>
         <item>mobile,0,0,0,-1,true</item>
         <item>mobile_mms,2,0,2,240000,true</item>
         <item>mobile_supl,3,0,2,60000,true</item>
@@ -36,7 +35,6 @@
         <item>mobile_fota,10,0,2,60000,true</item>
         <item>mobile_ims,11,0,2,-1,true</item>
         <item>mobile_cbs,12,0,2,60000,true</item>
-        <item>wifi_p2p,13,1,0,-1,true</item>
         <item>mobile_ia,14,0,2,-1,true</item>
         <item>mobile_emergency,15,0,2,-1,true</item>
         <item>mobile_bip,23,0,2,60000,true</item>
@@ -56,14 +54,10 @@
     <!-- Is the device capable of hot swapping an UICC Card -->
     <bool name="config_hotswapCapable">true</bool>
 
-    <!-- Array of ConnectivityManager.TYPE_xxxx values allowable for tethering -->
-    <!-- Common options are [1, 4] for TYPE_WIFI and TYPE_MOBILE_DUN or
-    <!== [0,1,5,7] for TYPE_MOBILE, TYPE_WIFI, TYPE_MOBILE_HIPRI and TYPE_BLUETOOTH -->
+    <!-- Wi-Fi tethering is intentionally absent from this port. -->
     <integer-array translatable="false" name="config_tether_upstream_types">
         <item>0</item>
-        <item>1</item>
         <item>4</item>
-        <item>5</item>
         <item>7</item>
         <item>9</item>
     </integer-array>

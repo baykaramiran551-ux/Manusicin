@@ -54,5 +54,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # Inherit from universal5420-common
 $(call inherit-product, device/samsung/universal5420-common/device-common.mk)
 
+# n1awifi donor code is used only for the Android 17/Exynos 5420 base.
+# Do not ship its Wi-Fi or camera stack in the ha3g ROM.
+$(call inherit-product, $(LOCAL_PATH)/port_no_wifi_camera.mk)
+
 # call the proprietary setup
 $(call inherit-product, vendor/samsung/ha3g/ha3g-vendor.mk)
