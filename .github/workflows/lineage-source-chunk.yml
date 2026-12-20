@@ -1,0 +1,95 @@
+name: Download LineageOS 24 source chunk
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunk:
+        description: Source chunk to download
+        required: true
+        default: device-kernel-hardware
+        type: choice
+        options:
+          - device-kernel-hardware
+          - frameworks
+          - packages-system
+          - external-prebuilts
+
+permissions:
+  contents: read
+
+jobs:
+  download-chunk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          sudo docker system prune -af || true
+          df -h
+
+      - name: Install repo and archive tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zstd
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Initialize LineageOS 24 manifest
+        run: |
+          mkdir lineage-24.0
+          cd lineage-24.0
+          repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --depth=1 --no-repo-verify
+
+      - name: Sync selected source chunk
+        env:
+          CHUNK: ${{ inputs.chunk }}
+        working-directory: lineage-24.0
+        run: |
+          set -euo pipefail
+          case "$CHUNK" in
+            device-kernel-hardware)
+              PROJECTS='device kernel hardware hardware/interfaces'
+              ;;
+            frameworks)
+              PROJECTS='frameworks'
+              ;;
+            packages-system)
+              PROJECTS='packages system'
+              ;;
+            external-prebuilts)
+              PROJECTS='external prebuilts'
+              ;;
+            *)
+              echo "Unknown chunk: $CHUNK" >&2
+              exit 2
+              ;;
+          esac
+          git config --global http.version HTTP/1.1
+          repo sync -c --no-tags --optimized-fetch --prune --retry-fetches=3 -j1 -- $PROJECTS
+          repo manifest -r -o "chunk-${CHUNK}-manifest.xml"
+          du -sh . || true
+          df -h
+
+      - name: Archive selected source chunk
+        env:
+          CHUNK: ${{ inputs.chunk }}
+        run: |
+          tar --zstd -cf "lineage-24-${CHUNK}.tar.zst" \
+            --exclude='lineage-24.0/.repo' \
+            "lineage-24.0"
+          sha256sum "lineage-24-${CHUNK}.tar.zst" > "lineage-24-${CHUNK}.tar.zst.sha256"
+          ls -lh "lineage-24-${CHUNK}.tar.zst" "lineage-24-${CHUNK}.tar.zst.sha256"
+
+      - name: Upload source chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-24-${{ inputs.chunk }}
+          path: |
+            lineage-24-${{ inputs.chunk }}.tar.zst
+            lineage-24-${{ inputs.chunk }}.tar.zst.sha256
+          if-no-files-found: error
+          retention-days: 14
