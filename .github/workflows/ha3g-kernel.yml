@@ -1,4 +1,4 @@
-name: Build ha3g LineageOS 24 kernel
+name: Build ha3g LineageOS 24 port
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  build-kernel:
+  build-port:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
@@ -35,16 +35,32 @@ jobs:
           JOBS: 2
         run: ./build-kernel.sh
 
+      - name: Assess ROM build readiness
+        run: |
+          {
+            echo '# ha3g LineageOS 24 Actions report'
+            echo
+            echo 'The available port tree contains the ha3g device files and a buildable kernel.'
+            echo 'A flashable ROM requires a complete LineageOS source checkout plus matching vendor blobs.'
+            echo 'This workflow deliberately does not publish a fake or incomplete ROM ZIP.'
+            echo
+            echo '## Produced'
+            echo '- Exynos 5420 zImage: available'
+            echo '- Device tree: available in ha3g/device'
+            echo '- Full system/vendor ROM: not produced until vendor and platform trees are complete'
+          } > ha3g/ROM_BUILD_STATUS.md
+
       - name: Create checksum
         working-directory: ha3g
-        run: sha256sum lineage24-ha3g-build/lineage-24.0-ha3g-zImage > lineage-24.0-ha3g-zImage.sha256
+        run: sha256sum lineage24-ha3g-build/lineage-24.0-ha3g-zImage > lineage24-ha3g-build/lineage-24.0-ha3g-zImage.sha256
 
-      - name: Upload kernel artifact
+      - name: Upload port-progress artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-24.0-ha3g-kernel
+          name: lineage-24.0-ha3g-port-progress
           path: |
             ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-zImage
-            ha3g/lineage-24.0-ha3g-build/lineage-24.0-ha3g-zImage.sha256
+            ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-zImage.sha256
+            ha3g/ROM_BUILD_STATUS.md
           if-no-files-found: error
           retention-days: 30
