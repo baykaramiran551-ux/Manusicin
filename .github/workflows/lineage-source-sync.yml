@@ -1,0 +1,66 @@
+name: Sync LineageOS 24 source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Show runner storage
+        run: df -h
+
+      - name: Install repo tool
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Initialize LineageOS 24 source
+        run: |
+          mkdir lineage-24.0
+          cd lineage-24.0
+          repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --depth=1 --no-repo-verify
+          mkdir -p .repo/local_manifests
+          cat > .repo/local_manifests/ha3g-prune.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <remove-project name="platform/cts" />
+            <remove-project name="LineageOS/android_development" />
+            <remove-project name="platform/external/noto-fonts" />
+            <remove-project name="platform/external/opencl/llvm-project" />
+          </manifest>
+          EOF
+
+      - name: Sync source tree
+        working-directory: lineage-24.0
+        run: |
+          git config --global http.version HTTP/1.1
+          repo sync -c --no-tags --optimized-fetch --prune --retry-fetches=3 -j2
+
+      - name: Write source sync report
+        if: always()
+        run: |
+          {
+            echo '# LineageOS 24 source sync report'
+            echo
+            date -u
+            echo
+            df -h
+            echo
+            du -sh lineage-24.0 2>/dev/null || true
+          } > source-sync-report.md
+
+      - name: Upload sync report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-24-source-sync-report
+          path: source-sync-report.md
+          retention-days: 7
