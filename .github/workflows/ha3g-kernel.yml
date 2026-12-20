@@ -1,0 +1,50 @@
+name: Build ha3g LineageOS 24 kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ha3g-lineage-24-port
+    paths:
+      - 'ha3g/**'
+      - '.github/workflows/ha3g-kernel.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout port tree
+        uses: actions/checkout@v4
+
+      - name: Install ARM kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential flex gcc-arm-linux-gnueabi \
+            libssl-dev make u-boot-tools
+
+      - name: Build ha3g kernel
+        working-directory: ha3g
+        env:
+          CROSS_COMPILE: arm-linux-gnueabi-
+          JOBS: 2
+        run: ./build-kernel.sh
+
+      - name: Create checksum
+        working-directory: ha3g
+        run: sha256sum lineage24-ha3g-build/lineage-24.0-ha3g-zImage > lineage-24.0-ha3g-zImage.sha256
+
+      - name: Upload kernel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-24.0-ha3g-kernel
+          path: |
+            ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-zImage
+            ha3g/lineage-24.0-ha3g-build/lineage-24.0-ha3g-zImage.sha256
+          if-no-files-found: error
+          retention-days: 30
