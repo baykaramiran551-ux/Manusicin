@@ -21,11 +21,11 @@ jobs:
       - name: Checkout port tree
         uses: actions/checkout@v4
 
-      - name: Install ARM kernel build dependencies
+      - name: Install ARM kernel and boot-image dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            bc bison build-essential flex gcc-arm-linux-gnueabi \
+            bc bison build-essential cpio flex gcc-arm-linux-gnueabi \
             libssl-dev make u-boot-tools
 
       - name: Build ha3g kernel
@@ -35,32 +35,39 @@ jobs:
           JOBS: 2
         run: ./build-kernel.sh
 
-      - name: Assess ROM build readiness
+      - name: Create kernel checksum
+        working-directory: ha3g
+        run: sha256sum lineage24-ha3g-build/lineage-24.0-ha3g-zImage > lineage24-ha3g-build/lineage-24.0-ha3g-zImage.sha256
+
+      - name: Package experimental ha3g boot image
+        working-directory: ha3g
+        run: ./build-boot-image.sh
+
+      - name: Write port status report
         run: |
           {
             echo '# ha3g LineageOS 24 Actions report'
             echo
-            echo 'The available port tree contains the ha3g device files and a buildable kernel.'
-            echo 'A flashable ROM requires a complete LineageOS source checkout plus matching vendor blobs.'
-            echo 'This workflow deliberately does not publish a fake or incomplete ROM ZIP.'
+            echo 'The ha3g kernel was built successfully.'
+            echo 'An experimental boot.img was packaged with the kernel and a minimal ramdisk.'
+            echo 'The boot image is not confirmed bootable: a complete Android/vendor ramdisk and matching proprietary blobs are still required.'
+            echo 'A flashable system/vendor ROM requires a complete LineageOS source checkout plus matching SM-N900/N9000Q vendor blobs.'
             echo
             echo '## Produced'
             echo '- Exynos 5420 zImage: available'
-            echo '- Device tree: available in ha3g/device'
-            echo '- Full system/vendor ROM: not produced until vendor and platform trees are complete'
+            echo '- Experimental boot.img: available for inspection only'
+            echo '- Full system/vendor ROM: not produced'
           } > ha3g/ROM_BUILD_STATUS.md
-
-      - name: Create checksum
-        working-directory: ha3g
-        run: sha256sum lineage24-ha3g-build/lineage-24.0-ha3g-zImage > lineage24-ha3g-build/lineage-24.0-ha3g-zImage.sha256
 
       - name: Upload port-progress artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-24.0-ha3g-port-progress
+          name: lineage-24.0-ha3g-boot-progress
           path: |
             ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-zImage
             ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-zImage.sha256
+            ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-experimental-boot.img
+            ha3g/lineage24-ha3g-build/lineage-24.0-ha3g-experimental-boot.img.sha256
             ha3g/ROM_BUILD_STATUS.md
           if-no-files-found: error
           retention-days: 30
