@@ -22,7 +22,9 @@ EOF
 chmod 0750 "$RAMDISK_DIR/init"
 ( cd "$RAMDISK_DIR" && find . -print | cpio -o -H newc --quiet | gzip -9 ) > "$RAMDISK"
 
-curl -fsSL 'https://android.googlesource.com/platform/system/tools/mkbootimg/+/refs/heads/main/mkbootimg.py?format=TEXT' | base64 -d > "$MKBOOTIMG"
+# Use the legacy format required by the Note 3-era boot header; modern mkbootimg
+# imports GKI-only modules that are not present in this standalone packaging job.
+curl -fsSL 'https://android.googlesource.com/platform/system/tools/mkbootimg/+/android-9.0.0_r61/mkbootimg.py?format=TEXT' | base64 -d > "$MKBOOTIMG"
 chmod +x "$MKBOOTIMG"
 python3 "$MKBOOTIMG" \
   --kernel "$KERNEL" \
