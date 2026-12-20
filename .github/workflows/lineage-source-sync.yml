@@ -2,6 +2,11 @@ name: Sync LineageOS 24 source
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - ha3g-lineage-24-port
+    paths:
+      - '.github/workflows/lineage-source-sync.yml'
 
 permissions:
   contents: read
