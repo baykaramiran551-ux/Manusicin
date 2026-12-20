@@ -19,6 +19,7 @@ clone_or_fetch() {
 clone_or_fetch https://github.com/eightscrow/android_device_samsung_universal5420-common.git lineage-24.0 "$ROOT/device/samsung/universal5420-common"
 clone_or_fetch https://github.com/eightscrow/android_kernel_samsung_exynos5420.git lineage-24.0 "$ROOT/kernel/samsung/exynos5420"
 cp -a "$SCRIPT_DIR/device/." "$ROOT/device/samsung/ha3g/"
+cp "$SCRIPT_DIR/compiler-gcc13.h" "$ROOT/kernel/samsung/exynos5420/include/linux/compiler-gcc13.h"
 git -C "$ROOT/kernel/samsung/exynos5420" apply "$SCRIPT_DIR/lineage24-kernel-gcc13.patch"
 
 make -C "$ROOT/kernel/samsung/exynos5420" ARCH=arm CROSS_COMPILE="${CROSS_COMPILE:-arm-linux-gnueabi-}" lineageos_ha3g_defconfig
