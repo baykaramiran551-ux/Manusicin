@@ -1,6 +1,11 @@
 name: Download LineageOS 24 source chunk
 
 on:
+  push:
+    branches:
+      - ha3g-lineage-24-port
+    paths:
+      - '.github/workflows/lineage-source-chunk.yml'
   workflow_dispatch:
     inputs:
       chunk:
@@ -46,7 +51,7 @@ jobs:
 
       - name: Sync selected source chunk
         env:
-          CHUNK: ${{ inputs.chunk }}
+          CHUNK: ${{ inputs.chunk || 'device-kernel-hardware' }}
         working-directory: lineage-24.0
         run: |
           set -euo pipefail
@@ -76,7 +81,7 @@ jobs:
 
       - name: Archive selected source chunk
         env:
-          CHUNK: ${{ inputs.chunk }}
+          CHUNK: ${{ inputs.chunk || 'device-kernel-hardware' }}
         run: |
           tar --zstd -cf "lineage-24-${CHUNK}.tar.zst" \
             --exclude='lineage-24.0/.repo' \
@@ -87,9 +92,9 @@ jobs:
       - name: Upload source chunk
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-24-${{ inputs.chunk }}
+          name: lineage-24-${{ inputs.chunk || 'device-kernel-hardware' }}
           path: |
-            lineage-24-${{ inputs.chunk }}.tar.zst
-            lineage-24-${{ inputs.chunk }}.tar.zst.sha256
+            lineage-24-${{ inputs.chunk || 'device-kernel-hardware' }}.tar.zst
+            lineage-24-${{ inputs.chunk || 'device-kernel-hardware' }}.tar.zst.sha256
           if-no-files-found: error
           retention-days: 14
