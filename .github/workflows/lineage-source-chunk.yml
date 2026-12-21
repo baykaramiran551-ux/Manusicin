@@ -57,16 +57,16 @@ jobs:
           set -euo pipefail
           case "$CHUNK" in
             device-kernel-hardware)
-              PROJECTS='device kernel hardware hardware/interfaces'
+              PREFIX_REGEX='^(device|kernel|hardware)(/|$)'
               ;;
             frameworks)
-              PROJECTS='frameworks'
+              PREFIX_REGEX='^frameworks(/|$)'
               ;;
             packages-system)
-              PROJECTS='packages system'
+              PREFIX_REGEX='^(packages|system)(/|$)'
               ;;
             external-prebuilts)
-              PROJECTS='external prebuilts'
+              PREFIX_REGEX='^(external|prebuilts)(/|$)'
               ;;
             *)
               echo "Unknown chunk: $CHUNK" >&2
@@ -74,7 +74,13 @@ jobs:
               ;;
           esac
           git config --global http.version HTTP/1.1
-          repo sync -c --no-tags --optimized-fetch --prune --retry-fetches=3 -j1 -- $PROJECTS
+          mapfile -t PROJECTS < <(repo list -p | grep -E "$PREFIX_REGEX" || true)
+          if [[ "${#PROJECTS[@]}" -eq 0 ]]; then
+            echo "No manifest projects matched $PREFIX_REGEX" >&2
+            exit 3
+          fi
+          printf 'Syncing %s projects\n' "${#PROJECTS[@]}"
+          repo sync -c --no-tags --optimized-fetch --prune --retry-fetches=3 -j1 -- "${PROJECTS[@]}"
           repo manifest -r -o "chunk-${CHUNK}-manifest.xml"
           du -sh . || true
           df -h
